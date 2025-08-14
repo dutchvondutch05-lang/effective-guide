@@ -1,0 +1,196 @@
+import React, { useState } from "react";
+
+// KeepYourFace — React MVP with inline comments explaining functionality
+// TailwindCSS expected for styling. Replace placeholders with actual links or URLs.
+
+const FORM_ENDPOINT = "https://formspree.io/f/your-id"; // Formspree endpoint for collecting emails
+const STRIPE_BASIC = "https://buy.stripe.com/test_basic"; // Stripe Basic plan link
+const STRIPE_PLUS = "https://buy.stripe.com/test_plus"; // Stripe Plus plan link
+const STRIPE_PRO = "https://buy.stripe.com/test_pro"; // Stripe Pro plan link
+const PEXELS_VIDEO_URL = ""; // Optional video background URL
+
+export default function KeepYourFace() {
+  // Form state management
+  const [email, setEmail] = useState(""); // User email input
+  const [fullName, setFullName] = useState(""); // User full name input
+  const [submitted, setSubmitted] = useState(false); // Tracks if form is submitted
+
+  // Pricing tiers with features and CTA links
+  const tiers = [
+    {
+      name: "Basic",
+      price: "$29 one-time",
+      blurb: "DIY likeness protection starter kit",
+      features: [
+        "Personal Likeness License (editable PDF)",
+        "Platform takedown templates (YouTube, Meta, X, TikTok)",
+        "Rights & protections quick guide"
+      ],
+      cta: STRIPE_BASIC
+    },
+    {
+      name: "Plus",
+      price: "$99 / year",
+      blurb: "We prep & submit select takedowns for you",
+      features: [
+        "Everything in Basic",
+        "We prepare & submit up to 3 platform reports / year",
+        "Annual review of your license & templates",
+        "Priority email support"
+      ],
+      cta: STRIPE_PLUS
+    },
+    {
+      name: "Pro",
+      price: "$249 / year",
+      blurb: "For creators & professionals",
+      features: [
+        "Everything in Plus",
+        "Priority response aim: 48h (business days)",
+        "Quarterly monitoring checklist & report",
+        "C2PA/Content Credentials starter kit",
+        "Attorney referral intro (where available)"
+      ],
+      cta: STRIPE_PRO
+    }
+  ];
+
+  // FAQs for the product
+  const faqs = [
+    {
+      q: "Can you really copyright my face?",
+      a: "In the U.S., you can’t copyright a human face itself. We help you assert 'right of publicity' and provide templates, education, and platform reporting guidance."
+    },
+    {
+      q: "Is this legal advice?",
+      a: "No. This is educational content and templates. For legal advice, consult a licensed attorney."
+    },
+    {
+      q: "How do takedowns work?",
+      a: "We provide step-by-step links for platform reporting. Plus/Pro tiers can help prepare submissions. Results vary per platform."
+    },
+    {
+      q: "What are Content Credentials (C2PA)?",
+      a: "A standard to attach verifiable provenance to media to help viewers identify authentic content."
+    }
+  ];
+
+  // Handle form submission
+  const handleSubmit = async (e) => {
+    e.preventDefault(); // Prevent page refresh
+    try {
+      // Post form data to Formspree
+      await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fullName, email, state: "California", country: "US", source: "keepyourface-landing" }) // Added location info
+      });
+      setSubmitted(true); // Show confirmation
+    } catch (err) {
+      console.error(err);
+      setSubmitted(true); // Show confirmation even if error
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900">
+      {/* Hero section with optional video */}
+      <section className="relative overflow-hidden">
+        {PEXELS_VIDEO_URL ? (
+          <video className="absolute inset-0 h-full w-full object-cover opacity-70" autoPlay muted loop playsInline>
+            <source src={PEXELS_VIDEO_URL} />
+          </video>
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 opacity-90" />
+        )}
+        <div className="relative z-10 mx-auto max-w-6xl px-6 py-28">
+          <div className="max-w-3xl text-white">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs backdrop-blur">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" /> Live beta
+            </div>
+            <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-6xl">
+              KeepYourFace <span className="text-indigo-300">— protect your name, image, likeness & voice</span>
+            </h1>
+            <p className="mt-4 text-lg sm:text-xl text-indigo-100">
+              Create a Personal Likeness License, learn fast takedown tactics, and add provenance to your own media.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#pricing" className="rounded-2xl bg-indigo-500 px-5 py-3 font-semibold shadow-lg hover:bg-indigo-400">Get started</a>
+              <a href="#how" className="rounded-2xl bg-white/20 px-5 py-3 font-semibold shadow-lg hover:bg-white/30">How it works</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Social proof section */}
+      <section className="mx-auto max-w-6xl px-6 py-10">
+        <p className="text-sm text-slate-500">Inspired by emerging protections and content authenticity standards.</p>
+        <div className="mt-4 grid grid-cols-2 gap-6 sm:grid-cols-4">
+          {['Right of Publicity', 'C2PA', 'Content Credentials', 'Platform Reports'].map((t) => (
+            <div key={t} className="rounded-2xl border border-slate-200 p-4 text-center text-sm font-medium">{t}</div>
+          ))}
+        </div>
+      </section>
+
+      {/* How it works section */}
+      <section id="how" className="bg-slate-50">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <h2 className="text-3xl font-bold">How it works</h2>
+          <div className="mt-10 grid gap-6 sm:grid-cols-3">
+            {/* Step 1 */}
+            <div className="rounded-2xl bg-white p-6 shadow-sm">
+              <h3 className="text-xl font-semibold">1) Generate your license</h3>
+              <p className="mt-2 text-slate-600">Answer questions and download a signed PDF for contracts or platform reports.</p>
+            </div>
+            {/* Step 2 */}
+            <div className="rounded-2xl bg-white p-6 shadow-sm">
+              <h3 className="text-xl font-semibold">2) Set your preferences</h3>
+              <p className="mt-2 text-slate-600">Choose where/how your face/voice can be used. Records are timestamped.</p>
+            </div>
+            {/* Step 3 */}
+            <div className="rounded-2xl bg-white p-6 shadow-sm">
+              <h3 className="text-xl font-semibold">3) Act fast on abuse</h3>
+              <p className="mt-2 text-slate-600">Follow takedown playbook or let Plus/Pro tiers prepare submissions for you.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing section */}
+      <section id="pricing" className="mx-auto max-w-6xl px-6 py-20">
+        <h2 className="text-3xl font-bold">Simple pricing</h2>
+        <div className="mt-10 grid gap-6 sm:grid-cols-3">
+          {tiers.map((t) => (
+            <div key={t.name} className="rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-semibold">{t.name}</h3>
+                <div className="text-2xl font-bold">{t.price}</div>
+              </div>
+              <p className="mt-2 text-slate-600">{t.blurb}</p>
+              <ul className="mt-4 space-y-2 text-sm text-slate-700">
+                {t.features.map((f) => (
+                  <li key={f}>• {f}</li>
+                ))}
+              </ul>
+              <a href={t.cta} className="mt-4 inline-block rounded-2xl bg-indigo-500 px-5 py-2 font-semibold text-white hover:bg-indigo-400">Buy {t.name}</a>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Contact / sign-up form section */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <h2 className="text-3xl font-bold">Stay updated</h2>
+        {submitted ? (
+          <p className="mt-4 text-green-600">Thank you! You'll receive updates to your email.</p>
+        ) : (
+          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4 sm:flex-row">
+            <input type="text" placeholder="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} className="flex-1 rounded-lg border px-4 py-2" required />
+            <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className="flex-1 rounded-lg border px-4 py-2" required />
+            <button type="submit" className="rounded-lg bg-indigo-500 px-6 py-2 font-semibold text-white hover:bg-indigo-400">Submit</button>
+          </form>
+        )}
+      </section>
+    </div>
+  );
+}
